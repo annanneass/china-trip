@@ -1274,7 +1274,7 @@ const SB="https://udouwyyabxfqzrmdaisa.supabase.co",SBK="sb_publishable_ce_qK-oM
 const inClaude=!!window.claude||/claude|anthropic/.test(location.hostname);
 let SY=(()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return{}}})();
 const sySave=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SY))}catch(e){}};
-const J=JSON.stringify,NUL="\u0000null";
+const J=JSON.stringify,NUL="\u2205null";
 function flat(o,p=[],out={}){const K=J(p);if(o===undefined)return out;if(o===null){out[K]=NUL;return out}
 if(Array.isArray(o)){
  if(p.length===1&&p[0]==="saved"){out[J([...p,"~"])]=true;for(const x of o)out[J([...p,"~"+x])]=true;return out}
