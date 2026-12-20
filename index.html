@@ -1227,13 +1227,14 @@ if(m=s.match(/\/maps\/place\/([^/@?]+)/))name=m[1];else if(m=s.match(/[?&]name=(
 if((g||a)&&inChina(la,lo))[la,lo]=gcj2wgs(la,lo);
 return{n:name||`${la.toFixed(5)}, ${lo.toFixed(5)}`,t:"link",named:!!name,la:+la.toFixed(5),lo:+lo.toFixed(5)}}
 async function expandLink(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
-try{const r=await fetch(SB+"/functions/v1/expand",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({url}),signal:c.signal});if(!r.ok)throw 0;return(await r.json()).url}finally{clearTimeout(t)}}
+try{const r=await fetch(SB+"/functions/v1/expand",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({url}),signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
 function addSearch(){const q=$("addQ").value.trim(),R=$("addR");addHits=[];if(!q){R.innerHTML="";return}
 const url=linkIn(q);
 if(url){const h=parseMapUrl(url);
  if(h){addHits=[h];showHits()}
  else if(isShort(url)){R.innerHTML=`<li class="note">Opening the link…</li>`;
-  expandLink(url).then(full=>{if($("addQ").value.trim()!==q)return;const h2=full&&parseMapUrl(full);addHits=h2?[h2]:[];showHits(h2?"":"Couldn't find a place in that link. In Google Maps, tap the place itself, then share it again.")},
+  expandLink(url).then(R=>{if($("addQ").value.trim()!==q)return;let h2=R&&R.url&&parseMapUrl(R.url);
+   if(!h2&&R&&typeof R.la==="number"){let[la,lo]=[R.la,R.lo];if(R.gcj&&inChina(la,lo))[la,lo]=gcj2wgs(la,lo);h2={n:R.name||R.address||"Place from the link",t:"link",named:!!R.name,la:+la.toFixed(5),lo:+lo.toFixed(5)}}addHits=h2?[h2]:[];showHits(h2?"":"Couldn't find a place in that link. In Google Maps, tap the place itself, then share it again.")},
    ()=>{if($("addQ").value.trim()===q)showHits("Couldn't open that link right now. It needs internet, and may not work in China. Paste the full link or the coordinates instead.")})}
  else showHits("That link has no location in it. Try a Google Maps or Amap link, or paste coordinates.");
  return}
