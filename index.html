@@ -755,7 +755,7 @@ list:[
 ["Yulin Road","玉林路","Bars, cafés and late-night snacks.",30.6319,104.0537,"c n e"],
 ["Dujiangyan","都江堰","2,000-year-old irrigation works. A day trip by train.",30.9990,103.6160,"s d"]]},
 chongqing:{
-base:["Jiefangbei (city centre)","解放碑",29.5576,106.5766,"Your hotel isn't set yet, so distances are from the city centre.",false],
+base:["Mei Xin Hotel","美心酒店",29.5524,106.5737,"No. 159 Changjiang Binjiang Road, Yuzhong, at the foot of Shibati on the Yangtze side. About 10 minutes uphill to Jiefangbei and Jiaochangkou metro (Lines 1 and 2).",true],
 list:[
 ["Hongyadong","洪崖洞","Stilt houses on a cliff, lit up like a film set after dark.",29.565,106.575,"s n e"],
 ["Jiefangbei","解放碑","The downtown heart. Huge crowds on New Year's Eve.",29.5576,106.5766,"s h n"],
@@ -824,7 +824,7 @@ const seedBooks=()=>[
 {id:uid(),k:"plane",t:"Flight Shanghai to Chengdu",when:"2026-12-27",time:"",ref:"",addr:"",note:"About 3 hours",ok:false},
 {id:uid(),k:"bed",t:"Mcsrh Hotel, Chengdu",when:"2026-12-27",time:"",ref:"",addr:HOTEL2_ZH,note:"3 nights, 27–30 Dec · by Chunxi Road and Taikoo Li",ok:true,city:"chengdu"},
 {id:uid(),k:"train",t:"Train Chengdu East to Chongqing",when:"2026-12-30",time:"",ref:"",addr:"",note:"About 1 to 1.5 hours",ok:false},
-{id:uid(),k:"bed",t:"Chongqing hotel",when:"2026-12-30",time:"",ref:"",addr:"",note:"4 nights, 30 Dec–3 Jan",ok:false,city:"chongqing"},
+{id:uid(),k:"bed",t:"Mei Xin Hotel, Chongqing",when:"2026-12-30",time:"",ref:"",addr:"美心酒店（重庆解放碑十八梯店）重庆市渝中区长江滨江路159号",note:"4 nights, 30 Dec–3 Jan · at the foot of Shibati",ok:true,city:"chongqing"},
 {id:uid(),k:"plane",t:"Flight home",when:"2027-01-03",time:"",ref:"",addr:"",note:"Leave extra time: holiday weekend",ok:true}];
 let S={v:1,route:[{id:"shanghai",d:3},{id:"chengdu",d:3},{id:"chongqing",d:4}],saved:[],plan:seedPlan(),checks:seedChecks(),books:seedBooks(),exp:[],names:["Me","Him"],budget:"",cur:"VND",per:"3890",rateAt:"late Aug 2026",rateSrc:null,base:{}};
 for(const k of["cn-trip-v1","cn-trip-v2","cn-trip-v3"]){try{const o=JSON.parse(localStorage.getItem(k));if(o&&Array.isArray(o.saved))S.saved=[...new Set([...S.saved,...o.saved])]}catch(e){}}
