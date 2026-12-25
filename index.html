@@ -159,6 +159,19 @@ ul.items li:last-child{border:0}
 .exp li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:2px dashed var(--line)}
 .exp small{color:var(--mute);display:block}
 .exp b{font-weight:800}
+.days{display:grid;gap:4px;margin-top:8px}
+.dy{display:grid;grid-template-columns:6.6em minmax(0,1fr) 7.4em;gap:10px;align-items:center;font-size:14px;padding:4px 8px;border-radius:12px;border:2px solid transparent}
+.dy.now{border-color:var(--edge);background:var(--mustard);color:#3a2416}
+.dy small{display:block;color:var(--mute);font-size:12px;font-weight:700}
+.dy.now small{color:#3a2416}
+.dy .b{height:14px;border:2px solid var(--edge);border-radius:99px;background:var(--card);overflow:hidden;position:relative}
+.dy .b span{display:block;height:100%}
+.dy .b i{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--edge)}
+.dy em{font-style:normal;text-align:right;font-weight:800;line-height:1.15}
+.dy em small{font-weight:700}
+.exp li.dh{display:flex;justify-content:space-between;gap:8px;border-bottom:2.5px solid var(--edge);padding:14px 0 6px;font-weight:800}
+.exp li.dh:first-child{padding-top:4px}
+.exp li.dh span{color:var(--mute);font-weight:700}
 .settle{font-weight:700;background:var(--olive);color:#fff;border:2.5px solid var(--edge);border-radius:14px;padding:10px 12px;margin-top:12px}
 
 /* bookings, phrases */
@@ -382,7 +395,7 @@ nav button[aria-current=page]{background:var(--orange);color:#3a2416}
 <!-- BUDGET -->
 <section class="scr" id="s-budget" hidden>
 <div class="pad stack">
-<div><h2>Budget</h2><div class="say2"><img class="face" src="us-face.webp" alt=""><div class="b">Log spending in yuan. It splits it between us and shows it in dong.</div></div></div>
+<div><h2>Budget</h2><div class="say2"><img class="face" src="us-face.webp" alt=""><div class="b">Log spending in yuan. It splits it between us, totals each day and shows it in dong.</div></div></div>
 <div class="card" id="money"></div>
 <form class="card" id="expf" autocomplete="off">
 <h3>Add an expense</h3>
@@ -396,6 +409,7 @@ nav button[aria-current=page]{background:var(--orange);color:#3a2416}
 </div>
 <button class="btn o" style="margin-top:12px;width:100%">Add expense</button>
 </form>
+<div class="card" id="byday"></div>
 <div class="card"><h3>Spending</h3><ul class="exp" id="exp"></ul></div>
 <div class="card" id="conv"></div>
 <div class="card"><h3>Settings</h3>
@@ -916,17 +930,24 @@ const tot=S.exp.reduce((a,x)=>a+x.amt,0),bud=+S.budget||0;
 const paid=[0,0],owe=[0,0];S.exp.forEach(x=>{paid[x.who]+=x.amt;if(x.split==="even"){owe[0]+=x.amt/2;owe[1]+=x.amt/2}else owe[x.who]+=x.amt});
 const bal=paid[0]-owe[0];
 const byCat=CATS.map(([c,col])=>[c,col,S.exp.filter(x=>x.cat===c).reduce((a,x)=>a+x.amt,0)]),mx=Math.max(1,...byCat.map(x=>x[2]));
-$("money").innerHTML=`<div class="money"><div><b>${yuan(tot)}</b><span>spent${+S.per?` · ${esc(home$(tot))}`:""}</span></div><div><b>${bud?yuan(Math.max(0,bud-tot)):"–"}</b><span>${bud?"left of "+yuan(bud):"set a budget below"}</span></div><div><b>${yuan(tot/11)}</b><span>per day</span></div></div>
+$("money").innerHTML=`<div class="money"><div><b>${yuan(tot)}</b><span>spent${+S.per?` · ${esc(home$(tot))}`:""}</span></div><div><b>${bud?yuan(Math.max(0,bud-tot)):"–"}</b><span>${bud?"left of "+yuan(bud):"set a budget below"}</span></div><div><b>${yuan(tot/DAYS.length)}</b><span>average a day</span></div></div>
 ${bud?`<div class="prog"><span style="width:${Math.min(100,tot/bud*100)}%;background:${tot>bud?"var(--terra)":"var(--olive)"}"></span></div>`:""}
 <div class="cats">${byCat.map(([c,col,v])=>`<div class="cat"><span>${c}</span><div class="b"><span style="width:${v/mx*100}%;background:${col}"></span></div><em>${yuan(v)}</em></div>`).join("")}</div>
 ${S.exp.length?`<div class="settle">${Math.abs(bal)<.01?"You're even.":`${esc(N[bal>0?1:0])} owes ${esc(N[bal>0?0:1])} ${yuan(Math.abs(bal))}`}</div>`:""}`;
-$("exp").innerHTML=S.exp.length?[...S.exp].reverse().map(x=>`<li><div>${esc(x.what)}<small>${esc(x.cat)} · ${esc(fmt(dparse(x.day)))} · paid by ${esc(N[x.who])}${x.split==="solo"?" (not split)":""}</small></div><b>${yuan(x.amt)}</b><button class="ic" data-dx="${x.id}" aria-label="Delete ${esc(x.what)}">×</button></li>`).join(""):`<li class="empty" style="display:block">Nothing logged yet. Add your first coffee above.</li>`;
+const tk=todayKey(),dayTot=d=>S.exp.filter(x=>x.day===d).reduce((a,x)=>a+x.amt,0);
+const per=bud?bud/DAYS.length:0,dt=DAYS.map(D=>[D,dayTot(D.d)]),dmx=Math.max(1,per,...dt.map(x=>x[1]));
+$("byday").innerHTML=`<h3>By day</h3>${per?`<p class="note" style="margin:4px 0 0">${yuan(per)} a day keeps you on budget. The line marks it.</p>`:""}
+<div class="days">${dt.map(([D,v])=>`<div class="dy${D.d===tk?" now":""}"><div>${esc(fmt(dparse(D.d)))}<small>${D.d===tk?"Today · ":""}${esc(byId[D.c].en)}</small></div><div class="b"><span style="width:${v/dmx*100}%;background:${per&&v>per?"var(--terra)":"var(--olive)"}"></span>${per?`<i style="left:${per/dmx*100}%"></i>`:""}</div><em>${v?yuan(v):"–"}${v&&+S.per?`<small>${esc(home$(v))}</small>`:""}</em></div>`).join("")}</div>`;
+const order=[...DAYS.map(D=>D.d)].reverse(),grp=order.map(d=>[d,S.exp.filter(x=>x.day===d)]).filter(g=>g[1].length),odd=S.exp.filter(x=>!order.includes(x.day));if(odd.length)grp.push(["",odd]);
+const row=x=>`<li><div>${esc(x.what)}<small>${esc(x.cat)} · paid by ${esc(N[x.who])}${x.split==="solo"?" (not split)":""}</small></div><b>${yuan(x.amt)}</b><button class="ic" data-dx="${x.id}" aria-label="Delete ${esc(x.what)}">×</button></li>`;
+$("exp").innerHTML=S.exp.length?grp.map(([d,xs])=>{const D=DAYS.find(z=>z.d===d),t=xs.reduce((a,x)=>a+x.amt,0);return`<li class="dh"><div>${d?esc(fmt(dparse(d))):"No day"}${D?` <span>· ${esc(byId[D.c].en)}</span>`:""}</div><div>${yuan(t)}</div></li>${[...xs].reverse().map(row).join("")}`}).join(""):`<li class="empty" style="display:block">Nothing logged yet. Add your first coffee above.</li>`;
 $("n0").value=N[0];$("n1").value=N[1];$("bud").value=S.budget;$("cur").value=S.cur;$("rate").value=S.per;$("rateL").textContent=S.cur+" per ¥1";conv()}
 $("expf").addEventListener("submit",e=>{e.preventDefault();const amt=parseFloat($("eAmt").value);if(!(amt>0))return;
 S.exp.push({id:uid(),amt,what:$("eWhat").value.trim()||"Expense",cat:$("eCat").value,who:+$("eWho").value,split:$("eSplit").value,day:$("eDay").value});save();$("eAmt").value="";$("eWhat").value="";budget();toast("Expense added",()=>S.exp.pop())});
 $("exp").addEventListener("click",e=>{const b=e.target.closest("[data-dx]");if(!b)return;const i=S.exp.findIndex(x=>x.id===b.dataset.dx),x=S.exp[i];S.exp.splice(i,1);save();budget();toast("Expense deleted",()=>S.exp.splice(i,0,x))});
 for(const[id,f]of[["n0",v=>S.names[0]=v||"Me"],["n1",v=>S.names[1]=v||"Him"],["bud",v=>S.budget=v],["cur",v=>{const n=v.toUpperCase()||"VND";if(n!==S.cur){S.cur=n;S.rateAt="";S.rateSrc=null}}],["rate",v=>{S.per=v;S.rateAt="set by you";S.rateSrc=null}]])$(id).addEventListener("change",e=>{f(e.target.value.trim());save();budget()});
-{const t=new Date(),k=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;if(DAYS.some(d=>d.d===k))$("eDay").value=k}
+function todayKey(){const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`}
+{const k=todayKey();if(DAYS.some(d=>d.d===k))$("eDay").value=k}
 let cv={y:"100"},rateBusy=false,rateErr="",canLive=false;
 const home$=n=>{const c=S.cur;return c==="VND"?Math.round(n*S.per).toLocaleString()+" ₫":`${c} ${(n*S.per).toLocaleString(undefined,{maximumFractionDigits:2})}`};
 function conv(){const r=+S.per||0,src=S.rateSrc;
