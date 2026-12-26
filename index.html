@@ -160,27 +160,36 @@ ul.items li:last-child{border:0}
 .exp small{color:var(--mute);display:block}
 .exp b{font-weight:800}
 .days{display:grid;gap:4px;margin-top:8px}
-.dd{border:2px solid transparent;border-radius:12px}
-.dd[open]{border-color:var(--line)}
-.dd.now{border-color:var(--edge);background:var(--mustard);color:#3a2416}
-.dd summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 1em;column-gap:10px;row-gap:6px;align-items:center;font-size:15px;padding:8px 10px;border-radius:10px}
-.dd summary .b{grid-column:1/3;grid-row:2;height:12px}
-.dd summary::after{grid-column:3;grid-row:1}
-.dd summary::-webkit-details-marker{display:none}
-.dd summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
-.dd summary::after{content:"";width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);justify-self:center;transition:transform .15s}
-.dd[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
-.dd small{display:block;color:var(--mute);font-size:12px;font-weight:700}
-.dd.now small{color:#3a2416}
-.dd .b{height:14px;border:2px solid var(--edge);border-radius:99px;background:var(--card);overflow:hidden;position:relative}
-.dd .b span{display:block;height:100%}
-.dd .b i{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--edge)}
-.dd em{font-style:normal;text-align:right;font-weight:800;line-height:1.15}
-.dd em small{font-weight:700}
-.dd .exp{padding:0 10px 6px;background:var(--card);border-radius:0 0 10px 10px;color:var(--ink)}
-.dd .exp li:last-child{border-bottom:0}
-.dd .exp small{color:var(--mute)}
-.dd .exp .empty{display:block;color:var(--mute);font-size:14px}
+.bdy{border:2px solid transparent;border-radius:12px}
+.bdy[open]{border-color:var(--line)}
+.bdy.now{border-color:var(--edge);background:var(--mustard);color:#3a2416}
+.bdy summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 1em;column-gap:10px;row-gap:6px;align-items:center;font-size:15px;padding:8px 10px;border-radius:10px}
+.bdy summary .b{grid-column:1/3;grid-row:2;height:12px}
+.bdy summary::after{grid-column:3;grid-row:1}
+.bdy summary::-webkit-details-marker{display:none}
+.bdy summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.bdy summary::after{content:"";width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);justify-self:center;transition:transform .15s}
+.bdy[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.bdy small{display:block;color:var(--mute);font-size:12px;font-weight:700}
+.bdy.now small{color:#3a2416}
+.bdy .b{height:14px;border:2px solid var(--edge);border-radius:99px;background:var(--card);overflow:hidden;position:relative}
+.bdy .b span{display:block;height:100%}
+.bdy .b i{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--edge)}
+.bdy em{font-style:normal;text-align:right;font-weight:800;line-height:1.15}
+.bdy em small{font-weight:700}
+.bdy .exp{padding:0 10px 6px;background:var(--card);border-radius:0 0 10px 10px;color:var(--ink)}
+.bdy .exp li:last-child{border-bottom:0}
+.bdy .exp small{color:var(--mute)}
+.bdy .exp .empty{display:block;color:var(--mute);font-size:14px}
+#expf label[hidden]{display:none}
+.kind{display:grid;grid-template-columns:1fr 1fr;border:2.5px solid var(--edge);border-radius:99px;overflow:hidden;margin-top:10px}
+.kind button{font:inherit;font-weight:800;padding:9px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.kind button+button{border-left:2.5px solid var(--edge)}
+.kind button[aria-pressed=true]{background:var(--orange);color:#3a2416}
+.kind button[data-k=in][aria-pressed=true]{background:var(--olive);color:#fff}
+.gain{color:var(--olive)}
+.net{font-size:14px;font-weight:700;margin-top:10px;color:var(--mute)}
+.net b{color:var(--ink)}
 .settle{font-weight:700;background:var(--olive);color:#fff;border:2.5px solid var(--edge);border-radius:14px;padding:10px 12px;margin-top:12px}
 
 /* bookings, phrases */
@@ -404,19 +413,20 @@ nav button[aria-current=page]{background:var(--orange);color:#3a2416}
 <!-- BUDGET -->
 <section class="scr" id="s-budget" hidden>
 <div class="pad stack">
-<div><h2>Budget</h2><div class="say2"><img class="face" src="us-face.webp" alt=""><div class="b">Log spending in yuan. It splits it between us, totals each day and shows it in dong.</div></div></div>
+<div><h2>Budget</h2><div class="say2"><img class="face" src="us-face.webp" alt=""><div class="b">Log spending, and money you get back, in yuan. It splits it between us, totals each day and shows it in dong.</div></div></div>
 <div class="card" id="money"></div>
 <form class="card" id="expf" autocomplete="off">
-<h3>Add an expense</h3>
+<h3 id="eHead">Add an expense</h3>
+<div class="kind" role="group" aria-label="Money out or in"><button type="button" data-k="out" aria-pressed="true">Spent</button><button type="button" data-k="in" aria-pressed="false">Gained</button></div>
 <div class="grid2" style="margin-top:10px">
 <label>Amount (¥)<input id="eAmt" type="number" inputmode="decimal" min="0" step="0.01" required></label>
 <label>What<input id="eWhat" type="text" placeholder="Hot pot dinner" required></label>
-<label>Category<select id="eCat"></select></label>
-<label>Paid by<select id="eWho"></select></label>
-<label>Split<select id="eSplit"><option value="even">Half each</option><option value="solo">Just the payer</option></select></label>
+<label id="eCatL">Category<select id="eCat"></select></label>
+<label><span id="eWhoL">Paid by</span><select id="eWho"></select></label>
+<label>Split<select id="eSplit"><option value="even">Half each</option><option value="solo" id="eSolo">Just the payer</option></select></label>
 <label>Day<select id="eDay"></select></label>
 </div>
-<button class="btn o" style="margin-top:12px;width:100%">Add expense</button>
+<button class="btn o" id="eBtn" style="margin-top:12px;width:100%">Add expense</button>
 </form>
 <div class="card"><h3>Spending by day</h3><div id="dayNote"></div><div class="days" id="exp"></div></div>
 <div class="card" id="conv"></div>
@@ -934,26 +944,30 @@ const yuan=n=>"¥"+(Math.round(n*100)/100).toLocaleString(undefined,{maximumFrac
 $("eCat").innerHTML=CATS.map(([c])=>`<option>${c}</option>`).join("");
 $("eDay").innerHTML=DAYS.map(d=>`<option value="${d.d}">${fmt(dparse(d.d))} · ${byId[d.c].en}</option>`).join("");
 function budget(){const N=S.names;$("eWho").innerHTML=N.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join("");
-const tot=S.exp.reduce((a,x)=>a+x.amt,0),bud=+S.budget||0;
-const paid=[0,0],owe=[0,0];S.exp.forEach(x=>{paid[x.who]+=x.amt;if(x.split==="even"){owe[0]+=x.amt/2;owe[1]+=x.amt/2}else owe[x.who]+=x.amt});
+const sg=x=>x.kind==="in"?-x.amt:x.amt,out=S.exp.filter(x=>x.kind!=="in").reduce((a,x)=>a+x.amt,0),gain=S.exp.filter(x=>x.kind==="in").reduce((a,x)=>a+x.amt,0),tot=out-gain,bud=+S.budget||0;
+const paid=[0,0],owe=[0,0];S.exp.forEach(x=>{const v=sg(x);paid[x.who]+=v;if(x.split==="even"){owe[0]+=v/2;owe[1]+=v/2}else owe[x.who]+=v});
 const bal=paid[0]-owe[0];
-const byCat=CATS.map(([c,col])=>[c,col,S.exp.filter(x=>x.cat===c).reduce((a,x)=>a+x.amt,0)]),mx=Math.max(1,...byCat.map(x=>x[2]));
-$("money").innerHTML=`<div class="money"><div><b>${yuan(tot)}</b><span>spent${+S.per?` · ${esc(home$(tot))}`:""}</span></div><div><b>${bud?yuan(Math.max(0,bud-tot)):"–"}</b><span>${bud?"left of "+yuan(bud):"set a budget below"}</span></div><div><b>${yuan(tot/DAYS.length)}</b><span>average a day</span></div></div>
+const byCat=CATS.map(([c,col])=>[c,col,S.exp.filter(x=>x.cat===c&&x.kind!=="in").reduce((a,x)=>a+x.amt,0)]),mx=Math.max(1,...byCat.map(x=>x[2]));
+$("money").innerHTML=`<div class="money"><div><b>${yuan(tot)}</b><span>${gain?"spent after gains":"spent"}${+S.per?` · ${esc(home$(tot))}`:""}</span></div><div><b>${bud?yuan(Math.max(0,bud-tot)):"–"}</b><span>${bud?"left of "+yuan(bud):"set a budget below"}</span></div><div><b>${yuan(tot/DAYS.length)}</b><span>average a day</span></div></div>
 ${bud?`<div class="prog"><span style="width:${Math.min(100,tot/bud*100)}%;background:${tot>bud?"var(--terra)":"var(--olive)"}"></span></div>`:""}
+${gain?`<div class="net">${yuan(out)} spent − <b class="gain">${yuan(gain)} gained</b> = <b>${yuan(tot)}</b></div>`:""}
 <div class="cats">${byCat.map(([c,col,v])=>`<div class="cat"><span>${c}</span><div class="b"><span style="width:${v/mx*100}%;background:${col}"></span></div><em>${yuan(v)}</em></div>`).join("")}</div>
 ${S.exp.length?`<div class="settle">${Math.abs(bal)<.01?"You're even.":`${esc(N[bal>0?1:0])} owes ${esc(N[bal>0?0:1])} ${yuan(Math.abs(bal))}`}</div>`:""}`;
 const tk=todayKey(),per=bud?bud/DAYS.length:0,odd=S.exp.filter(x=>!DAYS.some(D=>D.d===x.day));
 const groups=DAYS.map(D=>[D.d,D.c,S.exp.filter(x=>x.day===D.d)]);if(odd.length)groups.push(["","",odd]);
-const dmx=Math.max(1,per,...groups.map(g=>g[2].reduce((a,x)=>a+x.amt,0)));
+const dmx=Math.max(1,per,...groups.map(g=>g[2].reduce((a,x)=>a+sg(x),0)));
 if(!budget.open){budget.open=new Set(DAYS.some(D=>D.d===tk)?[tk]:[])}
 $("dayNote").innerHTML=per?`<p class="note" style="margin:4px 0 0">${yuan(per)} a day keeps you on budget. The line marks it.</p>`:`<p class="note" style="margin:4px 0 0">Tap a day to see what you spent.</p>`;
-const row=x=>`<li><div>${esc(x.what)}<small>${esc(x.cat)} · paid by ${esc(N[x.who])}${x.split==="solo"?" (not split)":""}</small></div><b>${yuan(x.amt)}</b><button class="ic" data-dx="${x.id}" aria-label="Delete ${esc(x.what)}">×</button></li>`;
-$("exp").innerHTML=groups.map(([d,c,xs])=>{const v=xs.reduce((a,x)=>a+x.amt,0),k=d||"none";
-return`<details class="dd${d===tk?" now":""}" data-day="${k}"${budget.open.has(k)?" open":""}><summary><div>${d?esc(fmt(dparse(d))):"No day"}<small>${d===tk?"Today · ":""}${c?esc(byId[c].en):""}${xs.length?` · ${xs.length} item${xs.length>1?"s":""}`:""}</small></div><div class="b"><span style="width:${v/dmx*100}%;background:${per&&v>per?"var(--terra)":"var(--olive)"}"></span>${per?`<i style="left:${per/dmx*100}%"></i>`:""}</div><em>${v?yuan(v):"–"}${v&&+S.per?`<small>${esc(home$(v))}</small>`:""}</em></summary><ul class="exp">${xs.length?[...xs].reverse().map(row).join(""):`<li class="empty">Nothing logged this day.</li>`}</ul></details>`}).join("");
+const row=x=>x.kind==="in"?`<li><div>${esc(x.what)}<small>Gained · got by ${esc(N[x.who])}${x.split==="solo"?" (theirs only)":" (shared)"}</small></div><b class="gain">+${yuan(x.amt)}</b><button class="ic" data-dx="${x.id}" aria-label="Delete ${esc(x.what)}">×</button></li>`:`<li><div>${esc(x.what)}<small>${esc(x.cat)} · paid by ${esc(N[x.who])}${x.split==="solo"?" (not split)":""}</small></div><b>${yuan(x.amt)}</b><button class="ic" data-dx="${x.id}" aria-label="Delete ${esc(x.what)}">×</button></li>`;
+$("exp").innerHTML=groups.map(([d,c,xs])=>{const v=xs.reduce((a,x)=>a+sg(x),0),g=xs.filter(x=>x.kind==="in").reduce((a,x)=>a+x.amt,0),k=d||"none";
+return`<details class="bdy${d===tk?" now":""}" data-day="${k}"${budget.open.has(k)?" open":""}><summary><div>${d?esc(fmt(dparse(d))):"No day"}<small>${d===tk?"Today · ":""}${c?esc(byId[c].en):""}${xs.length?` · ${xs.length} item${xs.length>1?"s":""}`:""}</small></div><div class="b"><span style="width:${Math.max(0,v)/dmx*100}%;background:${per&&v>per?"var(--terra)":"var(--olive)"}"></span>${per?`<i style="left:${per/dmx*100}%"></i>`:""}</div><em>${xs.length?(v<0?`<span class="gain">+${yuan(-v)}</span>`:yuan(v)):"–"}${xs.length&&+S.per?`<small>${v<0?"+":""}${esc(home$(Math.abs(v)))}</small>`:""}${g?`<small class="gain">incl. +${yuan(g)} gained</small>`:""}</em></summary><ul class="exp">${xs.length?[...xs].reverse().map(row).join(""):`<li class="empty">Nothing logged this day.</li>`}</ul></details>`}).join("");
 $("n0").value=N[0];$("n1").value=N[1];$("bud").value=S.budget;$("cur").value=S.cur;$("rate").value=S.per;$("rateL").textContent=S.cur+" per ¥1";conv()}
 $("expf").addEventListener("submit",e=>{e.preventDefault();const amt=parseFloat($("eAmt").value);if(!(amt>0))return;
-budget.open?.add($("eDay").value);S.exp.push({id:uid(),amt,what:$("eWhat").value.trim()||"Expense",cat:$("eCat").value,who:+$("eWho").value,split:$("eSplit").value,day:$("eDay").value});save();$("eAmt").value="";$("eWhat").value="";budget();toast("Expense added",()=>S.exp.pop())});
-$("exp").addEventListener("toggle",e=>{const d=e.target.closest(".dd");if(!d||!budget.open)return;d.open?budget.open.add(d.dataset.day):budget.open.delete(d.dataset.day)},true);
+const inc=eKind==="in";budget.open?.add($("eDay").value);S.exp.push({id:uid(),amt,what:$("eWhat").value.trim()||(inc?"Money gained":"Expense"),cat:inc?"Gained":$("eCat").value,kind:inc?"in":"out",who:+$("eWho").value,split:$("eSplit").value,day:$("eDay").value});save();$("eAmt").value="";$("eWhat").value="";budget();toast(inc?"Money gained added":"Expense added",()=>S.exp.pop())});
+let eKind="out";function setKind(k){eKind=k;const inc=k==="in";document.querySelectorAll("#expf .kind button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));
+$("eHead").textContent=inc?"Add money gained":"Add an expense";$("eBtn").textContent=inc?"Add money gained":"Add expense";$("eCatL").hidden=inc;$("eWhoL").textContent=inc?"Received by":"Paid by";$("eSolo").textContent=inc?"Just them":"Just the payer";$("eWhat").placeholder=inc?"Hotel deposit back":"Hot pot dinner"}
+$("expf").querySelector(".kind").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)setKind(b.dataset.k)});
+$("exp").addEventListener("toggle",e=>{const d=e.target.closest(".bdy");if(!d||!budget.open)return;d.open?budget.open.add(d.dataset.day):budget.open.delete(d.dataset.day)},true);
 $("exp").addEventListener("click",e=>{const b=e.target.closest("[data-dx]");if(!b)return;const i=S.exp.findIndex(x=>x.id===b.dataset.dx),x=S.exp[i];S.exp.splice(i,1);save();budget();toast("Expense deleted",()=>S.exp.splice(i,0,x))});
 for(const[id,f]of[["n0",v=>S.names[0]=v||"Me"],["n1",v=>S.names[1]=v||"Him"],["bud",v=>S.budget=v],["cur",v=>{const n=v.toUpperCase()||"VND";if(n!==S.cur){S.cur=n;S.rateAt="";S.rateSrc=null}}],["rate",v=>{S.per=v;S.rateAt="set by you";S.rateSrc=null}]])$(id).addEventListener("change",e=>{f(e.target.value.trim());save();budget()});
 function todayKey(){const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`}
