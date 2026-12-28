@@ -190,6 +190,18 @@ ul.items li:last-child{border:0}
 .gain{color:var(--olive)}
 .net{font-size:14px;font-weight:700;margin-top:10px;color:var(--mute)}
 .net b{color:var(--ink)}
+.ppl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ppl>div{border:2.5px solid var(--edge);border-radius:14px;padding:10px 12px;display:grid;gap:2px;background:var(--card)}
+.ppl .nm{font-weight:800;display:flex;align-items:center;gap:6px}
+.ppl .nm i{width:12px;height:12px;border-radius:99px;border:2px solid var(--edge);display:inline-block}
+.ppl b{font-size:22px;font-weight:800}
+.ppl span,.ppl small{font-size:13px;color:var(--mute);font-weight:700}
+.ppl small b{font-size:13px;color:var(--ink)}
+.ppl small b.gain{color:var(--olive)}
+.pbar{display:flex;height:16px;border:2.5px solid var(--edge);border-radius:99px;overflow:hidden;margin-top:12px;background:var(--card)}
+.pbar span{display:block;height:100%}
+.pbar span+span{border-left:2.5px solid var(--edge)}
+.plg{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mute);margin-top:4px}
 .settle{font-weight:700;background:var(--olive);color:#fff;border:2.5px solid var(--edge);border-radius:14px;padding:10px 12px;margin-top:12px}
 
 /* bookings, phrases */
@@ -415,6 +427,7 @@ nav button[aria-current=page]{background:var(--orange);color:#3a2416}
 <div class="pad stack">
 <div><h2>Budget</h2><div class="say2"><img class="face" src="us-face.webp" alt=""><div class="b">Log spending, and money you get back, in yuan. It splits it between us, totals each day and shows it in dong.</div></div></div>
 <div class="card" id="money"></div>
+<div class="card" id="whoSpent"></div>
 <form class="card" id="expf" autocomplete="off">
 <h3 id="eHead">Add an expense</h3>
 <div class="kind" role="group" aria-label="Money out or in"><button type="button" data-k="out" aria-pressed="true">Spent</button><button type="button" data-k="in" aria-pressed="false">Gained</button></div>
@@ -951,8 +964,12 @@ const byCat=CATS.map(([c,col])=>[c,col,S.exp.filter(x=>x.cat===c&&x.kind!=="in")
 $("money").innerHTML=`<div class="money"><div><b>${yuan(tot)}</b><span>${gain?"spent after gains":"spent"}${+S.per?` · ${esc(home$(tot))}`:""}</span></div><div><b>${bud?yuan(Math.max(0,bud-tot)):"–"}</b><span>${bud?"left of "+yuan(bud):"set a budget below"}</span></div><div><b>${yuan(tot/DAYS.length)}</b><span>average a day</span></div></div>
 ${bud?`<div class="prog"><span style="width:${Math.min(100,tot/bud*100)}%;background:${tot>bud?"var(--terra)":"var(--olive)"}"></span></div>`:""}
 ${gain?`<div class="net">${yuan(out)} spent − <b class="gain">${yuan(gain)} gained</b> = <b>${yuan(tot)}</b></div>`:""}
-<div class="cats">${byCat.map(([c,col,v])=>`<div class="cat"><span>${c}</span><div class="b"><span style="width:${v/mx*100}%;background:${col}"></span></div><em>${yuan(v)}</em></div>`).join("")}</div>
-${S.exp.length?`<div class="settle">${Math.abs(bal)<.01?"You're even.":`${esc(N[bal>0?1:0])} owes ${esc(N[bal>0?0:1])} ${yuan(Math.abs(bal))}`}</div>`:""}`;
+<div class="cats">${byCat.map(([c,col,v])=>`<div class="cat"><span>${c}</span><div class="b"><span style="width:${v/mx*100}%;background:${col}"></span></div><em>${yuan(v)}</em></div>`).join("")}</div>`;
+{const PC=["var(--orange)","var(--sky)"],sum=Math.max(0,owe[0])+Math.max(0,owe[1]),pd=[0,1].map(i=>S.exp.filter(x=>x.who===i&&x.kind!=="in").reduce((a,x)=>a+x.amt,0)),gt=[0,1].map(i=>S.exp.filter(x=>x.who===i&&x.kind==="in").reduce((a,x)=>a+x.amt,0)),ps=pd[0]+pd[1];
+$("whoSpent").innerHTML=`<h3>Who spent what</h3><p class="note" style="margin:4px 0 0">Each person's share of the trip, after splitting and money gained.</p>
+<div class="ppl">${[0,1].map(i=>`<div><span class="nm"><i style="background:${PC[i]}"></i>${esc(N[i])}</span><b>${yuan(owe[i])}</b><span>${+S.per?esc(home$(owe[i])):"their share"}</span><small>Paid <b>${yuan(pd[i])}</b></small>${gt[i]?`<small>Got <b class="gain">+${yuan(gt[i])}</b></small>`:""}${sum>0?`<small>${Math.round(Math.max(0,owe[i])/sum*100)}% of the trip</small>`:""}</div>`).join("")}</div>
+${ps>0?`<div class="pbar" aria-label="Who paid">${[0,1].filter(i=>pd[i]>0).map(i=>`<span style="width:${pd[i]/ps*100}%;background:${PC[i]}"></span>`).join("")}</div><div class="plg"><span>${esc(N[0])} paid ${Math.round(pd[0]/ps*100)}%</span><span>${esc(N[1])} paid ${Math.round(pd[1]/ps*100)}%</span></div>`:""}
+${S.exp.length?`<div class="settle">${Math.abs(bal)<.01?"You're even.":`${esc(N[bal>0?1:0])} owes ${esc(N[bal>0?0:1])} ${yuan(Math.abs(bal))}`}</div>`:`<p class="note">Nothing logged yet.</p>`}`}
 const tk=todayKey(),per=bud?bud/DAYS.length:0,odd=S.exp.filter(x=>!DAYS.some(D=>D.d===x.day));
 const groups=DAYS.map(D=>[D.d,D.c,S.exp.filter(x=>x.day===D.d)]);if(odd.length)groups.push(["","",odd]);
 const dmx=Math.max(1,per,...groups.map(g=>g[2].reduce((a,x)=>a+sg(x),0)));
